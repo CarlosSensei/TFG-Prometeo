@@ -134,6 +134,16 @@ export class OrderList {
           this.selectedOrderId.set(null);
           this.loadOrders();
         }
+
+        const detailParam = params.get('detail');
+        const detailId = detailParam !== null
+          ? Number(detailParam) : null;
+
+        this.selectedOrderId.set(detailId !== null &&
+          Number.isSafeInteger(detailId) && detailId > 0
+            ? detailId : null
+        );
+
       });
   }
 
@@ -303,6 +313,12 @@ export class OrderList {
 
     const id = Number(event.row.id);
 
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { detail: id },
+      queryParamsHandling: 'merge'
+    });
+
     if (
       !Number.isSafeInteger(id) ||
       id <= 0
@@ -320,7 +336,12 @@ export class OrderList {
   // ======================================
 
   closeOrderDetail(): void {
-    this.selectedOrderId.set(null);
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { detail: null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true
+    });
   }
 
   openClientDetail(clientId: number): void {

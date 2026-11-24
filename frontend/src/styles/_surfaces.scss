@@ -1,0 +1,9 @@
+// Solo mixins: importar este módulo no genera CSS global en los componentes.
+@mixin glass($radius: var(--radius-lg), $saturation: 125%) {
+  background: var(--glass-gradient);
+  border: 1px solid var(--glass-border);
+  border-radius: $radius;
+  box-shadow: var(--surface-shadow);
+  backdrop-filter: blur(var(--glass-blur)) saturate($saturation);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate($saturation);
+}

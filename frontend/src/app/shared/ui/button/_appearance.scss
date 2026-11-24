@@ -1,0 +1,11 @@
+// Paletas compartidas con controles nativos que necesitan conservar su geometría.
+// No incluyen hover ni tamaños: esos estados pertenecen a cada control.
+@mixin primary {
+  background: var(--color-primary);
+  color: var(--color-text-contrast);
+}
+
+@mixin secondary {
+  background: var(--color-surface);
+  color: var(--color-text);
+}

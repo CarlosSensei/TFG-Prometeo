@@ -1,0 +1,48 @@
+.clear-date {
+  border: 0;
+  background: none;
+  color: var(--color-primary);
+  font-size: var(--font-size-xs);
+  white-space: nowrap;
+}
+
+.next-actions {
+  max-height: 420px;
+  overflow: auto;
+}
+
+.next-actions a {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.action-dot {
+  margin-top: 7px;
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--color-primary);
+}
+
+.action-dot.late {
+  background: var(--color-danger);
+}
+
+.action-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.action-copy strong {
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.action-chevron {
+  color: var(--color-text-muted);
+}

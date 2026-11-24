@@ -1,3 +1,4 @@
+@use "../../../../styles/surfaces";
 
 /* ==========================================================
    OPTIFLOW — CARD COMPONENT
@@ -16,18 +17,7 @@
 }
 
 .ui-card {
-  background: var(--glass-gradient);
-
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-lg);
-
-  box-shadow: var(--surface-shadow);
-
-  backdrop-filter:
-    blur(var(--glass-blur)) saturate(125%);
-
-  -webkit-backdrop-filter:
-    blur(var(--glass-blur)) saturate(125%);
+  @include surfaces.glass;
 
   &--padded {
     padding: var(--padding-card);
@@ -40,10 +30,6 @@
 
 .ui-card:hover {
   box-shadow:
-      0 0 0 2px var(--color-primary-soft),
-      0 0 18px color-mix(
-      in srgb,
-      var(--color-primary) 35%,
-      transparent
-  );
+    0 0 0 2px var(--color-primary-soft),
+    0 0 18px color-mix(in srgb, var(--color-primary) 35%, transparent);
 }

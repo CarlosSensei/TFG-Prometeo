@@ -228,18 +228,23 @@
 
                 }
 
-
                 <!-- CONVERTIDO -->
 
                 @case ('CONVERTED') {
 
                   <p class="workflow-info">
-                    Este presupuesto ya se ha
-                    convertido en pedido.
+                    Este presupuesto ya se ha convertido en pedido.
                   </p>
 
+                  @if (linkedOrder(); as order) {
+                    <app-button
+                      variant="secondary"
+                      (pressed)="openLinkedOrder()"
+                    >
+                      Ver pedido {{ order.orderNumber }}
+                    </app-button>
+                  }
                 }
-
 
                 <!-- RECHAZADO -->
 
@@ -250,7 +255,6 @@
                   </p>
 
                 }
-
 
                 <!-- CADUCADO -->
 

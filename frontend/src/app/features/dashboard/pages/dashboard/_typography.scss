@@ -1,0 +1,15 @@
+.subtitle,
+.metric-label {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.metric-description,
+.panel-header span,
+.activity-meta,
+.demo-note,
+.actions-heading span,
+.action-copy small {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}

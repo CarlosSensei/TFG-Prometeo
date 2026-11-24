@@ -1,3 +1,5 @@
+@use "./appearance";
+
 :host {
   display: inline-block;
 }
@@ -31,8 +33,7 @@
   }
 
   &--md {
-    padding: var(--padding-button-y)
-             var(--padding-button-x);
+    padding: var(--padding-button-y) var(--padding-button-x);
     min-height: 40px;
     font-size: var(--font-size-md);
   }
@@ -44,8 +45,7 @@
   }
 
   &--primary {
-    background: var(--color-primary);
-    color: var(--color-text-contrast);
+    @include appearance.primary;
 
     &:hover:not(:disabled) {
       background: var(--color-primary-hover);
@@ -53,8 +53,7 @@
   }
 
   &--secondary {
-    background: var(--color-surface);
-    color: var(--color-text);
+    @include appearance.secondary;
     border-color: var(--color-border);
 
     &:hover:not(:disabled) {
@@ -87,7 +86,9 @@
 }
 
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,3 +1,4 @@
+@use "./surfaces";
 
 /* ==========================================================
    OPTIFLOW DESIGN SYSTEM
@@ -9,7 +10,6 @@
    - Superficies compartidas
    - Accesibilidad visual
    ========================================================== */
-
 
 /* PAGE HEADINGS */
 
@@ -28,31 +28,17 @@
   color: var(--color-text-secondary);
 }
 
-
 /* TEXT HELPERS */
 
 .text-muted {
   color: var(--color-text-muted);
 }
 
-
 /* SURFACE UTILITIES */
 
 .surface-card {
-  background: var(--glass-gradient);
-
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-lg);
-
-  box-shadow: var(--surface-shadow);
-
-  backdrop-filter:
-    blur(var(--glass-blur)) saturate(125%);
-
-  -webkit-backdrop-filter:
-    blur(var(--glass-blur)) saturate(125%);
+  @include surfaces.glass;
 }
-
 
 /* ACCESSIBILITY */
 

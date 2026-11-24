@@ -1,0 +1,43 @@
+@use "../../../../../shared/ui/button/appearance";
+
+.dashboard-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+
+.action,
+.refresh-button {
+  cursor: pointer;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  text-decoration: none;
+  font-size: var(--font-size-sm);
+}
+
+.primary {
+  @include appearance.primary;
+  border-color: var(--color-primary);
+}
+
+.secondary,
+.refresh-button {
+  @include appearance.secondary;
+}
+
+.refresh-button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.state {
+  padding: var(--space-8);
+  text-align: center;
+}
+
+.demo-note {
+  margin-top: var(--space-6);
+  line-height: 1.5;
+}

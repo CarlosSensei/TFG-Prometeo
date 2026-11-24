@@ -331,7 +331,8 @@ export class QuoteForm implements OnInit {
             'No se ha encontrado el presupuesto, cliente o artículo.',
           );
         } else if (err.status === 409) {
-          this.error.set('El presupuesto ya no se puede modificar.');
+          this.error.set(err.error?.message ??
+            'No se ha podido modificar el presupuesto por un conflicto de datos.');
         } else {
           this.error.set('No se ha podido guardar el presupuesto.');
         }

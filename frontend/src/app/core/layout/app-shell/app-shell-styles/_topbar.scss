@@ -1,0 +1,80 @@
+@use "../../../../../styles/surfaces";
+
+.main-wrapper {
+  position: relative;
+
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.topbar {
+  position: sticky;
+  top: var(--space-4);
+  z-index: 10;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  height: var(--topbar-height);
+
+  gap: var(--space-4);
+
+  margin: var(--space-4) var(--space-6) 0;
+
+  padding: 0 var(--space-6);
+
+  @include surfaces.glass($radius: var(--radius-xl), $saturation: 135%);
+
+  transition:
+    background var(--motion-normal) ease,
+    border-color var(--motion-normal) ease,
+    box-shadow var(--motion-normal) ease;
+}
+
+.topbar-left,
+.topbar-right {
+  display: flex;
+  align-items: center;
+
+  flex: 0 0 auto;
+
+  gap: var(--space-4);
+}
+
+.workspace-name {
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.menu-button {
+  display: none;
+  align-items: center;
+  justify-content: center;
+
+  width: 36px;
+  height: 36px;
+
+  padding: 0;
+
+  background: transparent;
+  color: var(--color-text);
+
+  border: 0;
+  border-radius: var(--radius-md);
+
+  font-size: var(--font-size-xl);
+}
+
+.page-content {
+  width: 100%;
+  max-width: var(--content-max-width);
+
+  margin: 0 auto;
+
+  padding: var(--padding-page);
+}
+
+.sidebar-overlay {
+  display: none;
+}

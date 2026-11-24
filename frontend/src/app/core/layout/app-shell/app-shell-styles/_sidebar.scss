@@ -1,0 +1,119 @@
+.sidebar {
+  position: sticky;
+  top: 0;
+
+  align-self: flex-start;
+
+  display: flex;
+  flex-direction: column;
+
+  width: var(--sidebar-width);
+  flex: 0 0 var(--sidebar-width);
+
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+
+  padding: var(--space-6) var(--space-4);
+
+  overflow: hidden;
+
+  background: var(--glass-background);
+  border-right: 1px solid var(--glass-border);
+
+  backdrop-filter: blur(var(--glass-blur)) saturate(125%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(125%);
+
+  z-index: 20;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+
+  flex: 0 0 auto;
+
+  padding: 0 var(--space-3);
+
+  color: var(--color-text);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.brand-logo {
+  display: grid;
+  place-items: center;
+
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+
+  border-radius: var(--radius-md);
+
+  font-size: var(--font-size-xl);
+}
+
+.navigation {
+  display: flex;
+  flex-direction: column;
+
+  flex: 1 1 auto;
+  min-height: 0;
+
+  gap: var(--space-1);
+
+  margin-top: var(--space-8);
+  padding-bottom: var(--space-4);
+
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) transparent;
+
+  overscroll-behavior: contain;
+
+  a {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+
+    flex: 0 0 auto;
+
+    padding: var(--space-2) var(--space-3);
+
+    border-radius: var(--radius-md);
+
+    color: var(--color-text-secondary);
+
+    text-decoration: none;
+  }
+
+  a.active {
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+
+    font-weight: var(--font-weight-semibold);
+  }
+}
+
+.nav-section {
+  flex: 0 0 auto;
+
+  margin: var(--space-6) var(--space-3) var(--space-2);
+
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+
+  color: var(--color-text-muted);
+
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}

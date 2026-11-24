@@ -70,18 +70,28 @@ public class QuoteMapper {
         return quote;
     }
 
+
     public void updateEntity(QuoteDto dto, Quote quote) {
 
-        quote.setStatus(dto.getStatus());
+        // Campos que el usuario puede modificar
+        // mientras el presupuesto está en DRAFT.
+
         quote.setQuoteDate(dto.getQuoteDate());
         quote.setExpirationDate(dto.getExpirationDate());
-
-        quote.setSubtotal(dto.getSubtotal());
-        quote.setDiscount(dto.getDiscount());
-        quote.setTaxRate(dto.getTaxRate());
-
         quote.setNotes(dto.getNotes());
+
+        // No modificar:
+        // - status
+        // - subtotal
+        // - discount
+        // - taxRate
+        // - taxAmount
+        // - total
+        //
+        // El estado lo controla QuoteServiceImpl.
+        // Los importes los calcula QuoteDomainService.
     }
+
 
 
     /**

@@ -4,7 +4,7 @@ import { SellerSummary } from '../../models/seller-summary.model';
 import { QuoteCommercialInfo } from '../../components/quote-commercial-info/quote-commercial-info';
 import { QuoteDetailItems } from '../../components/quote-detail-items/quote-detail-items';
 import { CommercialTotalsComponent } from '../../../../shared/commercial/components/commercial-totals/commercial-totals';
-import { QuoteConversionService } from '../../services/quote-conversion.service';
+import { QuoteConversionService, ConvertedOrder } from '../../services/quote-conversion.service';
 import { forkJoin, of, catchError, switchMap, map, finalize } from 'rxjs';
 import { Quote } from '../../models/quote.model';
 import { QuoteFollowUpForm } from '../../components/quote-followup-form/quote-followup-form';
@@ -16,12 +16,9 @@ import { Client } from '../../../clients/models/client.model';
 import { Drawer } from '../../../../shared/ui/drawer/drawer';
 import { Button } from '../../../../shared/ui/button/button';
 import { Badge } from '../../../../shared/ui/badge/badge';
-
-import {
-  formatQuoteDate,
-  formatQuoteStatus,
-  quoteStatusVariant,
-} from '../../utils/quote-presentation';
+import { Router } from '@angular/router';
+import { OrderApiService } from '../../../orders/services/order-api.service';
+import { formatQuoteDate, formatQuoteStatus, quoteStatusVariant } from '../../utils/quote-presentation';
 
 @Component({
   selector: 'app-quote-detail-drawer',
@@ -44,6 +41,10 @@ export class QuoteDetailDrawer {
   private readonly clientApi = inject(ClientApiService);
   private readonly http = inject(HttpClient);
   private readonly conversionApi = inject(QuoteConversionService);
+  private readonly router = inject(Router);
+  private readonly orderApi = inject(OrderApiService);
+
+  readonly linkedOrder = signal<ConvertedOrder | null>(null);
 
   // Avisar al listado de que los datos han cambiado.
   readonly updated = output<void>();
@@ -88,6 +89,7 @@ export class QuoteDetailDrawer {
       this.processing.set(false);
       this.creatingFollowUp.set(false);
       this.followUpSuccess.set(null);
+      this.linkedOrder.set(null);
 
       if (id === null) {
         this.loading.set(false);
@@ -96,51 +98,57 @@ export class QuoteDetailDrawer {
 
       this.loading.set(true);
 
-      const subscription = this.quoteApi
-        .findById(id)
-        .pipe(switchMap((quote) => {
+      const subscription = this.quoteApi.findById(id).pipe(switchMap((quote) => {
             // Consultas auxiliares:
             // los fallos al recuperar nombres no deben
             // impedir ver el presupuesto.
+          
+          const linkedOrderRequest = quote.status === 'CONVERTED'
+          ? this.orderApi.search({quoteId: quote.id, active: true, page: 0, size: 1, sortBy: 'orderDate', sortDirection: 'desc'})
+            .pipe(map(page => {
+              const order = page.content[0];
 
-            const clientRequest = this.clientApi
-              .findById(quote.clientId)
-              .pipe(catchError(() => of(null)));
+              if (!order) return null;
 
-            const sellerRequest =
-              quote.sellerId != null
-                ? this.http
-                    .get<SellerSummary>(`/api/users/${quote.sellerId}`)
-                    .pipe(catchError(() => of(null)))
-                : of(null);
+              const linkedOrder: ConvertedOrder = {
+                id: order.id,
+                orderNumber: order.orderNumber,
+                quoteId: order.quoteId!,
+                clientId: order.clientId,
+                status: order.status,
+                total: order.total
+              };
 
-            return forkJoin({
-              client: clientRequest,
-              seller: sellerRequest,
-            }).pipe(
-              map((data) => ({
-                quote,
-                client: data.client,
-                seller: data.seller,
-              })),
-            );
-          }),
-        )
-        .subscribe({next: (data) => {
-            this.quote.set(data.quote);
-            this.client.set(data.client);
-            this.seller.set(data.seller);
+              return linkedOrder; 
+            }), catchError(() => of(null))): of(null);
 
-            this.loading.set(false);
-          },
+          const clientRequest = this.clientApi.findById(quote.clientId)
+            .pipe(catchError(() => of(null)));
 
-          error: (err) => {
-            console.error('Error cargando detalle del presupuesto:', err);
-            this.error.set('No se ha podido cargar el presupuesto.');
+          const sellerRequest = quote.sellerId != null ? this.http
+                  .get<SellerSummary>(`/api/users/${quote.sellerId}`)
+                  .pipe(catchError(() => of(null))) : of(null);
 
-            this.loading.set(false);
-          },
-        });
+          return forkJoin({client: clientRequest, seller: sellerRequest, linkedOrder: linkedOrderRequest}).pipe(
+            map(data => ({ quote, client: data.client, seller: data.seller, linkedOrder: data.linkedOrder }))
+          );
+        }),
+      )
+      .subscribe({next: (data) => {
+          this.quote.set(data.quote);
+          this.client.set(data.client);
+          this.seller.set(data.seller);
+          this.linkedOrder.set(data.linkedOrder);
+          this.loading.set(false);
+        },
+
+        error: (err) => {
+          console.error('Error cargando detalle del presupuesto:', err);
+          this.error.set('No se ha podido cargar el presupuesto.');
+
+          this.loading.set(false);
+        },
+      });
 
       onCleanup(() => subscription.unsubscribe());
     });
@@ -284,6 +292,8 @@ export class QuoteDetailDrawer {
 
         next: order => {
 
+          this.linkedOrder.set(order);
+
           if (this.quoteId() !== current.id) {
             return;
           }
@@ -291,7 +301,7 @@ export class QuoteDetailDrawer {
           // El backend convierte el presupuesto
           // a CONVERTED dentro de la transacción.
           this.quote.update(quote => quote ? { ...quote, status: 'CONVERTED' } : null);
-
+          
           this.actionSuccess.set(
             `Pedido ${order.orderNumber} creado correctamente.`
           );
@@ -340,6 +350,16 @@ export class QuoteDetailDrawer {
 
   onFollowUpChanged(): void {
     this.updated.emit();
+  }
+
+  openLinkedOrder(): void {
+    const order = this.linkedOrder();
+
+    if (!order) return;
+
+    void this.router.navigate(['/orders'], {
+      queryParams: { detail: order.id }
+    });
   }
 
 }
