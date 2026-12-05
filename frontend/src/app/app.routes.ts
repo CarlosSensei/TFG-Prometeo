@@ -69,13 +69,6 @@ export const routes: Routes = [
             .then(m => m.QuoteForm)
       },
       {
-        path: 'ui-playground',
-        title: 'UI Playground | OptiFlow',
-        loadComponent: () =>
-          import('./features/ui-playground/pages/ui-playground/ui-playground')
-            .then(m => m.UiPlayground)
-      },
-      {
         path: 'orders',
         title: 'Pedidos | OptiFlow',
         loadComponent: () =>
