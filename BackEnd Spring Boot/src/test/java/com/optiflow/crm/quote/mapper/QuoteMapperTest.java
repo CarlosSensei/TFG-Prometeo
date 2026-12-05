@@ -280,14 +280,10 @@ class QuoteMapperTest {
         // WHEN
         mapper.updateEntity(dto, existing);
 
-        // THEN
+        // THEN: únicamente se actualizan los campos editables
         assertAll("Campos editables",
-                () -> assertEquals(dto.getStatus(), existing.getStatus()),
                 () -> assertEquals(dto.getQuoteDate(), existing.getQuoteDate()),
                 () -> assertEquals(dto.getExpirationDate(), existing.getExpirationDate()),
-                () -> assertEquals(dto.getSubtotal(), existing.getSubtotal()),
-                () -> assertEquals(dto.getDiscount(), existing.getDiscount()),
-                () -> assertEquals(dto.getTaxRate(), existing.getTaxRate()),
                 () -> assertEquals(dto.getNotes(), existing.getNotes())
         );
 

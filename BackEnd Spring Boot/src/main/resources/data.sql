@@ -34,7 +34,7 @@ MERGE INTO users (
     'Carlos',
     'Administrador',
     'admin@optiflow.com',
-    '$2a$10$rrxMXguaW.CQWdMkoNiP7eS7asEL52vQY4czBnWZ/1sV/69Swb4Uy',
+    '$2a$10$Dlv7kAuDe1HK5mXoH6WnKO8EhiiAEhD5xMdATYz2zWLT6ZG5mFYM2',
     'ADMIN',
     TRUE,
     CURRENT_TIMESTAMP,
