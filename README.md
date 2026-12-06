@@ -1,392 +1,223 @@
 # OptiFlow CRM
 
-### Sistema de gestión comercial para establecimientos de óptica
+**Sistema de gestión comercial para establecimientos de óptica**  
+**Proyecto final del Ciclo Formativo de Grado Superior en Desarrollo de Aplicaciones Multiplataforma (DAM)**
 
-**Trabajo de Fin de Grado Superior — Desarrollo de Aplicaciones Multiplataforma (DAM)**
+**Autor:** Carlos Horrillo · **Entrega parcial:** 20/11/2026 · **Entrega final prevista:** 07/12/2026  
+**Repositorio:** https://github.com/CarlosSensei/TFG-Prometeo  
+**Estado:** desarrollo funcional finalizado y validado localmente; documentación de entrega en preparación.
 
-**Autor:** Carlos Horrillo  
-**Proyecto:** OptiFlow CRM  
-**Repositorio:** [TFG-Prometeo](https://github.com/CarlosSensei/TFG-Prometeo)  
-**Estado:** Desarrollo y validación
+## Descripción
 
----
+**OptiFlow** es un CRM orientado a las operaciones comerciales de una óptica. Centraliza clientes, presupuestos, pedidos, artículos de inventario y seguimientos, con autenticación por roles, notificaciones internas y un panel de indicadores.
 
-## 1. Descripción del proyecto
+La aplicación cubre el ciclo **cliente → presupuesto → pedido → gestión de existencias y seguimiento**. Se concibe como una primera etapa hacia un ERP especializado para ópticas, pero **el ERP completo no forma parte del alcance de este TFG**.
 
-**OptiFlow** es una aplicación de gestión de relaciones con clientes (CRM) diseñada específicamente para establecimientos del sector óptico.
+## Funcionalidades implementadas
 
-El proyecto nace de la necesidad de digitalizar y centralizar determinados procesos comerciales que habitualmente se gestionan mediante herramientas independientes, procedimientos manuales o sistemas con escasa integración.
+| Área | Funciones principales |
+| --- | --- |
+| Autenticación | Inicio y cierre de sesión; JWT y rutas protegidas. |
+| Clientes | Alta, edición, búsqueda, filtros, baja lógica y reactivación conservando el historial. |
+| Presupuestos | Líneas de artículos, importes, descuentos e impuestos; borradores y transiciones de estado; anulación. |
+| Pedidos | Alta manual, conversión desde presupuesto aceptado, consulta de detalle, estados, entrega y cancelación. |
+| Inventario | Catálogo de artículos, consultas y movimientos de entrada, salida y ajuste; control de existencias. |
+| Seguimientos | Programación, modificación, finalización e historial vinculado a presupuestos. |
+| Notificaciones | Notificaciones internas asociadas al seguimiento comercial y prevención de duplicados. |
+| Dashboard | Indicadores comerciales y calendario de seguimientos. |
+| Búsqueda global | Búsqueda conjunta de clientes, presupuestos y pedidos. |
+| Interfaz | Angular con componentes reutilizables, formularios validados y diseño adaptable. |
 
-OptiFlow permite administrar información de clientes, gestionar presupuestos y pedidos, consultar el inventario y automatizar determinadas tareas de seguimiento comercial.
+### Reglas de negocio relevantes
 
-La aplicación se desarrolla utilizando **Java y Spring Boot para el backend y Angular para el frontend**, con una arquitectura orientada a la modularidad, la mantenibilidad y la evolución del producto.
+- La **baja de clientes es lógica**: los registros históricos permanecen relacionados. Al registrar de nuevo un DNI desactivado se reactiva el cliente existente.
+- Los **presupuestos** solo permiten las modificaciones compatibles con su estado. Los importes se calculan a partir de las líneas y sus reglas comerciales.
+- La **conversión de presupuesto a pedido** conserva la vinculación al presupuesto de origen.
+- La edición de **pedidos existentes es deliberadamente limitada**: se pueden modificar determinados datos administrativos, pero no sustituir libremente sus líneas comerciales ni forzar estados desde el formulario. Los cambios de estado siguen el flujo de negocio.
+- El **inventario** registra trazabilidad de movimientos y evita operaciones que produzcan existencias negativas según las reglas implementadas.
 
-Aunque el alcance inicial corresponde a un CRM, OptiFlow se concibe como la primera fase de una plataforma más ambiciosa: un futuro ERP especializado en ópticas, capaz de integrar operaciones comerciales, inventario, procesos internos y nuevas automatizaciones.
+## Tecnologías
 
-## 2. Motivación
+| Capa | Tecnología |
+| --- | --- |
+| Frontend | Angular 22, TypeScript, SCSS y RxJS |
+| Backend | Java 27, Spring Boot 4.1.1 |
+| API y seguridad | REST, Spring Security, JWT y BCrypt |
+| Persistencia | Spring Data JPA, Hibernate y H2 |
+| Tests backend | JUnit 5, Mockito, Spring Boot Test y MockMvc |
+| Tests frontend | Vitest, Angular Testing y HttpTestingController |
+| Construcción | Maven, npm y Angular CLI |
+| Control de versiones | Git y GitHub |
 
-La transformación digital del comercio minorista requiere soluciones que faciliten el trabajo diario y mejoren la experiencia del cliente.
+**Base de datos:** el entorno incluido en este repositorio utiliza **H2**. PostgreSQL es una posible opción futura de despliegue, **no una dependencia necesaria ni una característica ya implantada en esta entrega**.
 
-En establecimientos ópticos, buena parte de la actividad comercial gira alrededor de procesos conectados: atención al cliente, preparación de presupuestos, seguimiento de propuestas, formalización de pedidos y entrega de productos.
+## Arquitectura
 
-Cuando estas operaciones no están correctamente integradas, pueden producirse duplicidades, pérdidas de información, retrasos y dificultades para realizar un seguimiento comercial efectivo.
-
-OptiFlow pretende ofrecer una solución centralizada, accesible e intuitiva que facilite la gestión comercial y permita evolucionar hacia una mayor automatización.
-
-El proyecto combina conocimientos de desarrollo de software con una visión práctica de los procesos de negocio y la gestión del retail.
-
-## 3. Objetivos
-
-### Objetivo general
-
-Diseñar y desarrollar una aplicación CRM funcional para ópticas que centralice la información comercial y simplifique los principales procesos de gestión de clientes, presupuestos, pedidos y seguimientos.
-
-### Objetivos específicos
-
-- Desarrollar una API REST utilizando Java y Spring Boot.
-- Implementar un frontend moderno con Angular.
-- Gestionar clientes y sus datos de contacto.
-- Crear y administrar presupuestos comerciales.
-- Convertir presupuestos aceptados en pedidos.
-- Gestionar artículos y existencias del inventario.
-- Programar seguimientos comerciales y generar notificaciones.
-- Incorporar autenticación y autorización mediante JWT.
-- Aplicar validaciones y reglas de negocio.
-- Implementar pruebas unitarias y de integración.
-- Diseñar una arquitectura modular que facilite futuras ampliaciones.
-
-## 4. Funcionalidades
-
-### Gestión de clientes
-
-Permite centralizar la información necesaria para la relación comercial con los clientes.
-
-Incluye operaciones de alta, consulta, modificación, búsqueda y desactivación lógica de registros.
-
-### Gestión de presupuestos
-
-Los usuarios pueden crear propuestas comerciales y asociarlas a clientes y artículos del inventario.
-
-El sistema contempla diferentes estados del presupuesto y gestiona los importes económicos, descuentos e impuestos.
-
-### Gestión de pedidos
-
-Los presupuestos aceptados pueden convertirse en pedidos, conservando la referencia al documento de origen y los datos comerciales correspondientes.
-
-El sistema contempla diferentes estados para representar el ciclo de vida de cada pedido.
-
-### Gestión de inventario
-
-Permite registrar y consultar artículos, diferenciarlos por categoría y almacenar información comercial como precio, impuestos y existencias.
-
-### Seguimientos comerciales
-
-El módulo de seguimiento permite programar actuaciones relacionadas con presupuestos y clientes.
-
-Un proceso programado identifica seguimientos vencidos y genera eventos que pueden producir notificaciones internas.
-
-### Notificaciones
-
-Las notificaciones informan de acontecimientos relevantes relacionados con los procesos comerciales.
-
-El sistema incorpora mecanismos para evitar duplicados y controlar el procesamiento de eventos.
-
-### Gestión de usuarios y seguridad
-
-El backend utiliza autenticación mediante JWT y un sistema de autorización basado en roles.
-
-Se contemplan los perfiles:
-
-- `ADMIN`: administrador.
-- `DIRECTOR`: dirección.
-- `OPTICIAN`: óptico.
-- `SELLER`: vendedor.
-
-Los permisos concretos dependen de la configuración de seguridad de cada endpoint.
-
-## 5. Tecnologías utilizadas
-
-| Área | Tecnología |
-|---|---|
-| Lenguaje backend | Java |
-| Framework backend | Spring Boot |
-| API | REST |
-| Seguridad | Spring Security + JWT |
-| Persistencia | Spring Data JPA + Hibernate |
-| Base de datos de desarrollo | H2 |
-| Base de datos prevista para despliegue | PostgreSQL |
-| Frontend | Angular + TypeScript |
-| Gestión de dependencias | Maven |
-| Testing | JUnit, Mockito y Spring Boot Test |
-| Control de versiones | Git + GitHub |
-| Entorno de desarrollo | IntelliJ IDEA y Visual Studio Code |
-
-## 6. Arquitectura
-
-OptiFlow utiliza una **arquitectura de monolito modular**, organizada por funcionalidades de negocio.
-
-Este enfoque permite separar las responsabilidades de cada módulo sin introducir la complejidad operativa de una arquitectura de microservicios.
-
-El backend sigue una organización *package by feature*, agrupando los elementos relacionados con una misma funcionalidad.
-
-### Estructura general
+OptiFlow sigue un **monolito modular**: Spring Boot reúne módulos de negocio separados por funcionalidad (*package by feature*), mientras Angular consume la API mediante servicios HTTP.
 
 ```text
 TFG-Prometeo/
-├── BackEnd/
-│   ├── src/
-│   │   ├── main/
-│   │   │   ├── java/com/optiflow/crm/
-│   │   │   └── resources/
-│   │   └── test/
-│   └── pom.xml
-│
-├── FrontEnd/
-│   └── Aplicación Angular
-│
+├── BackEnd Spring Boot/
+│   ├── pom.xml
+│   └── src/
+│       ├── main/java/com/optiflow/crm/
+│       ├── main/resources/
+│       └── test/
+├── frontend/
+│   ├── angular.json
+│   ├── proxy.conf.json
+│   ├── package.json
+│   └── src/app/
 └── README.md
 ```
 
-*Los nombres exactos de las carpetas deberán ajustarse a la estructura definitiva del repositorio.*
-
-### Módulos principales del backend
+Módulos principales del backend:
 
 ```text
-com.optiflow.crm
-├── auth
-├── client
-├── followup
-├── inventory
-├── notification
-├── order
-├── quote
-└── user
+com.optiflow.crm/
+├── auth/
+├── client/
+├── dashboard/
+├── followup/
+├── inventory/
+│   └── movement/
+├── notification/
+├── order/
+├── quote/
+├── search/
+├── shared/
+└── user/
 ```
 
-### Flujo funcional principal
+El modelo persistente incluye las entidades `Client`, `User`, `Quote`, `QuoteItem`, `Order`, `OrderItem`, `InventoryItem`, `StockMovement`, `FollowUp` y `Notification`. Las asociaciones y restricciones se desarrollan en la memoria técnica del TFG.
 
-```text
-CLIENTE
-   │
-   ▼
-PRESUPUESTO
-   │
-   ├── Borrador
-   ├── Enviado
-   ├── Aceptado
-   ├── Rechazado
-   └── Expirado
-   │
-   ▼
-CONVERSIÓN A PEDIDO
-   │
-   ▼
-GESTIÓN DEL PEDIDO
-   │
-   ▼
-ENTREGA
-```
+## Instalación y ejecución local
 
-De forma complementaria, los presupuestos pueden tener seguimientos programados que alimentan el sistema de notificaciones.
+### Requisitos
 
-## 7. Instalación y ejecución
+- **JDK 27**, según `BackEnd Spring Boot/pom.xml`.
+- **Maven** disponible en la terminal.
+- **Node.js y npm** compatibles con Angular 22. El proyecto declara `npm@11.13.0` en `frontend/package.json`.
+- Puertos locales **8080** (backend) y **4200** (frontend) disponibles.
 
-### Requisitos previos
+No es necesario instalar PostgreSQL ni disponer de una cuenta en un servicio cloud para ejecutar la versión local.
 
-Para ejecutar el proyecto en un entorno local se necesita:
-
-- JDK compatible con la versión de Spring Boot configurada.
-- Maven.
-- Node.js y npm para el frontend.
-- Un IDE compatible con Java y TypeScript.
-
-### 7.1. Clonar el repositorio
+### 1. Clonar el repositorio
 
 ```bash
 git clone https://github.com/CarlosSensei/TFG-Prometeo.git
-
 cd TFG-Prometeo
 ```
 
-### 7.2. Ejecutar el backend
+### 2. Ejecutar el backend
 
-Acceder a la carpeta del backend:
-
-```bash
-cd BackEnd
-```
-
-Instalar dependencias y ejecutar las pruebas:
+En una primera terminal, **desde la raíz del repositorio**:
 
 ```bash
+cd "BackEnd Spring Boot"
 mvn clean verify
-```
-
-Iniciar Spring Boot:
-
-```bash
 mvn spring-boot:run
 ```
 
-Por defecto, la API se ejecuta en:
+El servidor escucha en **http://127.0.0.1:8080**. La base H2 de desarrollo se configura en `./data/optiflow`, con ruta relativa a la carpeta desde la que se inicia el backend.
 
-```text
-http://localhost:8080
-```
+> **Importante: reinicio de datos.** La configuración actual contiene `spring.jpa.hibernate.ddl-auto=create` y `spring.sql.init.mode=always`. Por ello, **cada arranque recrea el esquema y carga `data.sql`**, descartando cambios anteriores. Utiliza únicamente datos de desarrollo y haz una copia de la base si necesitas conservar una sesión de pruebas. Esta configuración **no debe utilizarse en producción**.
 
-La configuración de desarrollo utiliza H2 como base de datos.
+### 3. Ejecutar el frontend
 
-### 7.3. Ejecutar el frontend
-
-Acceder a la carpeta del frontend:
+En una **segunda terminal**, desde la raíz del repositorio:
 
 ```bash
-cd FrontEnd
-```
-
-Instalar dependencias:
-
-```bash
-npm install
-```
-
-Iniciar Angular:
-
-```bash
+cd frontend
+npm ci
 npm start
 ```
 
-La dirección habitual del servidor de desarrollo es:
+Abre **http://localhost:4200**.
 
-```text
-http://localhost:4200
-```
+La configuración `frontend/proxy.conf.json` envía las peticiones de Angular bajo `/api` al backend en `http://127.0.0.1:8080`, eliminando el prefijo `/api`. **Inicia también Spring Boot**: ejecutar solo Angular no permite consultar ni modificar los datos comerciales.
 
-*Los comandos y rutas se verificarán con los archivos de configuración definitivos de cada aplicación.*
+### Datos iniciales y acceso
 
-## 8. Datos de demostración
+`BackEnd Spring Boot/src/main/resources/data.sql` contiene datos locales de desarrollo. Revisa las cuentas y contraseñas de ese archivo antes de probar el login; los valores sembrados pueden diferir de una base previamente modificada. **No se publican credenciales en este README.**
 
-El proyecto dispone de un archivo `data.sql` para cargar datos de ejemplo en el entorno de desarrollo.
+> **Aviso de seguridad:** `application.properties` incorpora una clave JWT de respaldo para desarrollo y habilita la consola H2. Antes de exponer la API en Internet deben configurarse secretos seguros, restringirse el acceso y revisarse las opciones de inicialización de base de datos. **La configuración actual está orientada a uso local.**
 
-Incluye registros representativos de diferentes operaciones comerciales:
+## Pruebas y validación
 
-- Usuarios y roles.
-- Clientes.
-- Artículos del inventario.
-- Presupuestos en diferentes estados.
-- Pedidos.
-- Seguimientos y notificaciones.
+### Pruebas automatizadas
 
-Estos datos permiten validar el funcionamiento de los módulos y realizar una demostración de los flujos de negocio.
-
-Los usuarios, contraseñas y mecanismos de acceso utilizados en entornos de demostración deben mantenerse separados de los entornos de producción.
-
-## 9. Seguridad
-
-La aplicación incorpora mecanismos de seguridad implementados mediante Spring Security.
-
-Entre sus características destacan:
-
-- Autenticación mediante credenciales.
-- Generación y validación de tokens JWT.
-- Autorización basada en roles.
-- Contraseñas almacenadas mediante hash BCrypt.
-- Sesiones sin estado en la API.
-- Configuración de CORS.
-- Restricciones de acceso a endpoints.
-- Validación de los datos recibidos.
-
-El objetivo es proteger las operaciones comerciales y establecer una base de seguridad adecuada para futuras ampliaciones.
-
-## 10. Pruebas y calidad del software
-
-La validación del backend es una parte fundamental del proyecto.
-
-Se han desarrollado pruebas unitarias y de integración para comprobar funcionalidades y reglas de negocio.
-
-### Áreas verificadas
-
-| Módulo | Pruebas |
-|---|---|
-| Clientes | Validaciones, servicios y operaciones CRUD |
-| Presupuestos | Estados, cálculos y operaciones |
-| Pedidos | Conversión desde presupuestos |
-| Seguridad | Autenticación, JWT y permisos |
-| Inventario | Consultas y filtros |
-| Seguimientos | Procesamiento de seguimientos vencidos |
-| Notificaciones | Generación y prevención de duplicados |
-| Transacciones | Rollback y recuperación ante errores |
-
-Una de las pruebas relevantes del proyecto verifica que un fallo durante la creación de una notificación puede revertir la operación transaccional, permitiendo un nuevo intento sin duplicar el resultado.
-
-### Ejecución de pruebas
+**Backend**:
 
 ```bash
+cd "BackEnd Spring Boot"
 mvn clean verify
 ```
 
-La ejecución global y sus métricas se documentarán una vez completada la validación final.
+**Frontend**:
 
-## 11. Experiencia de usuario
+```bash
+cd frontend
+npm test -- --watch=false
+npm run build
+```
 
-El frontend se plantea con una interfaz moderna, clara y orientada al trabajo diario de los empleados de una óptica.
+En la **validación local de cierre** se comunicaron resultados satisfactorios para `mvn clean verify` y para una suite frontend ampliada a **57 tests**. Esas cifras reflejan las ejecuciones locales realizadas durante el TFG; **no equivalen a una ejecución CI ni garantizan que todos los archivos añadidos localmente estén sincronizados en la rama remota**. Para reproducir la evidencia, ejecuta las instrucciones anteriores en el estado de código entregado.
 
-Los criterios de diseño incluyen:
+La estrategia incluye pruebas unitarias, de integración y de controladores, entre otras, sobre:
 
-- Navegación sencilla entre módulos.
-- Acceso rápido a operaciones frecuentes.
-- Formularios con validaciones comprensibles.
-- Información comercial organizada.
-- Diseño adaptable a diferentes resoluciones.
-- Consistencia visual mediante un sistema de diseño.
-- Atención a la accesibilidad y facilidad de uso.
+- Seguridad, tokens JWT, validaciones y permisos.
+- Servicios, repositorios y mappers de clientes, presupuestos y pedidos.
+- Conversión de presupuestos a pedidos, transacciones y rollback.
+- Inventario, movimientos de existencias y concurrencia.
+- Seguimientos, eventos, notificaciones y reintentos.
+- Dashboard, búsqueda global y componentes/servicios HTTP de Angular.
 
-El objetivo es reducir la fricción operativa y facilitar el acceso a la información relevante.
+### Pruebas funcionales manuales
 
-## 12. Evolución futura
+Se validaron manualmente **36 recorridos funcionales de 36** en el entorno local, correspondientes a autenticación, clientes, presupuestos, pedidos, inventario, seguimientos, dashboard, búsqueda y experiencia de usuario.
 
-OptiFlow está concebido como un producto ampliable.
+| Área | Casos validados |
+| --- | ---: |
+| Autenticación | 4/4 |
+| Clientes | 6/6 |
+| Presupuestos | 6/6 |
+| Pedidos | 6/6 |
+| Inventario | 5/5 |
+| Seguimientos | 4/4 |
+| Dashboard y búsqueda | 3/3 |
+| UX y robustez | 2/2 |
+| **Total** | **36/36** |
 
-Entre las posibles funcionalidades futuras se encuentran:
+La limitación de edición de pedidos se revisó y aceptó como **restricción funcional prevista**; la reactivación de clientes se comprobó con su historial intacto. Los recorridos se ejecutaron manualmente: **no se presenta esta evidencia como una suite E2E automatizada con Playwright**.
 
-- Historial de graduaciones y prescripciones ópticas.
-- Fichas técnicas de lentes y monturas.
-- Gestión de citas y agenda.
-- Control avanzado de inventario.
-- Gestión de proveedores y compras.
-- Automatización de comunicaciones comerciales.
-- Paneles analíticos de ventas y resultados.
-- Integración con herramientas de facturación.
-- Gestión de múltiples establecimientos.
-- Incorporación de funcionalidades de inteligencia artificial.
+## Diseño e interfaz
 
-Estas propuestas quedan fuera del alcance inicial del TFG y representan líneas de evolución hacia un ERP especializado para ópticas.
+El frontend dispone de un sistema de componentes reutilizables en `frontend/src/app/shared/ui/`, independiente de las pantallas funcionales. Las vistas incluyen dashboard, clientes, presupuestos, pedidos, inventario, seguimientos, notificaciones y configuración.
 
-## 13. Documentación y capturas
+Las **capturas reales y diagramas** se recopilan en la memoria académica. No se incluyen aquí enlaces a imágenes que todavía no estén añadidas al repositorio.
 
-Se incorporarán capturas representativas de las principales pantallas de la aplicación:
+## Alcance, limitaciones y evolución
 
-- Autenticación.
-- Dashboard.
-- Listado y ficha de clientes.
-- Gestión de presupuestos.
-- Conversión a pedido.
-- Gestión de pedidos.
-- Inventario.
-- Seguimientos y notificaciones.
+La entrega cubre el **CRM comercial para ópticas**, no un sistema integral de facturación, gestión clínica o ERP completo.
 
-También se añadirá la documentación técnica necesaria para explicar las decisiones de arquitectura, el modelo de datos y las principales reglas de negocio.
+Quedan planteados como posibles evolutivos:
 
-## 14. Conclusiones
+- Historial de graduaciones y prescripciones, con requisitos adicionales de protección de datos.
+- Agenda y gestión de citas.
+- Compras, proveedores y gestión multitienda.
+- Facturación e integraciones con otras aplicaciones.
+- Analítica comercial avanzada y automatizaciones adicionales.
+- Despliegue remoto protegido y pruebas E2E automatizadas con Playwright.
 
-OptiFlow permite aplicar de forma práctica conocimientos de programación orientada a objetos, desarrollo backend, diseño de APIs REST, persistencia de datos, seguridad, pruebas de software y desarrollo frontend.
+Estas ampliaciones **no forman parte de la validación funcional declarada para esta entrega**.
 
-El proyecto también plantea un reto de análisis funcional, al trasladar procesos comerciales reales a un sistema informático modular.
+## Documentación académica
 
-Más allá de su valor académico, OptiFlow constituye una base tecnológica para explorar el desarrollo de herramientas de gestión especializadas en el sector óptico.
+El proyecto se acompaña de una **memoria de TFG** con introducción, objetivos, análisis de requisitos, trazabilidad R–F–T–P, casos de uso, modelo E/R, diseño de clases, implementación, planificación, pruebas y conclusiones.
+
+La memoria se entrega como documento académico independiente; no se enlaza un PDF dentro del repositorio hasta que ese archivo esté efectivamente incorporado.
 
 ---
 
-**OptiFlow CRM — Trabajo de Fin de Grado Superior en Desarrollo de Aplicaciones Multiplataforma**
-
-Desarrollado por Carlos Horrillo.
+**OptiFlow CRM · Carlos Horrillo · CFGS Desarrollo de Aplicaciones Multiplataforma · 2026**
